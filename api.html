@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Open Library API Demo</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 24px;
+      background: #f4f8fb;
+      color: #1d2a35;
+      line-height: 1.5;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    input {
+      flex: 1;
+      min-width: 230px;
+      padding: 10px;
+      border: 1px solid #bfcde0;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      background: #1f6feb;
+      color: #fff;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    button:hover {
+      background: #1859bd;
+    }
+
+    #results {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .book {
+      background: white;
+      border: 1px solid #d5deea;
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .book h3 {
+      margin: 0 0 6px;
+      color: #0d3a73;
+    }
+
+    .section {
+      background: white;
+      border: 1px solid #d5deea;
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Part 2: API - Open Library Search</h1>
+
+  <div class="search-box">
+    <input id="searchInput" type="text" placeholder="Enter a topic, title, or author (example: data science)" value="data science">
+    <button id="searchBtn">Search Books</button>
+  </div>
+
+  <div id="results">Click "Search Books" to load results.</div>
+
+  <div class="section">
+    <h2>API Description and Assignment Questions</h2>
+    <p><strong>API selected:</strong> Open Library Search API</p>
+    <p><strong>Why selected:</strong> It is free, public, simple to test, and returns rich book data in JSON format for many search terms.</p>
+    <p><strong>Website/source:</strong> Open Library API documentation and search endpoint at
+      <a href="https://openlibrary.org/developers/api" target="_blank">https://openlibrary.org/developers/api</a>
+      and
+      <a href="https://openlibrary.org/search.json" target="_blank">https://openlibrary.org/search.json</a>
+    </p>
+    <p><strong>Parameters used:</strong> I used the query-string parameter <code>q</code> in requests like
+      <code>https://openlibrary.org/search.json?q=data+science</code>.
+      The value of <code>q</code> is the user-entered search term.
+    </p>
+    <p><strong>Helpful use case:</strong> This API is useful for a library app or student research tool that helps users quickly find books by topic and see author/year details.</p>
+  </div>
+
+  <script>
+    function renderBooks(books, query) {
+      const resultsDiv = document.getElementById("results");
+
+      if (!books || books.length === 0) {
+        resultsDiv.innerHTML = "<p>No results found for \"" + query + "\".</p>";
+        return;
+      }
+
+      let html = "<p>Showing top 10 results for \"" + query + "\".</p>";
+
+      for (let i = 0; i < 10 && i < books.length; i++) {
+        const book = books[i];
+        const title = book.title ? book.title : "No title available";
+        const author = (book.author_name && book.author_name[0]) ? book.author_name[0] : "Unknown author";
+        const year = book.first_publish_year ? book.first_publish_year : "Unknown year";
+
+        html += "<article class='book'>";
+        html += "<h3>" + title + "</h3>";
+        html += "<p><strong>Author:</strong> " + author + "</p>";
+        html += "<p><strong>First Published:</strong> " + year + "</p>";
+        html += "</article>";
+      }
+
+      resultsDiv.innerHTML = html;
+    }
+
+    function searchBooks() {
+      const query = document.getElementById("searchInput").value.trim();
+      const resultsDiv = document.getElementById("results");
+
+      if (query === "") {
+        resultsDiv.innerHTML = "<p>Please enter a search term.</p>";
+        return;
+      }
+
+      resultsDiv.innerHTML = "<p>Loading results...</p>";
+
+      const url = "https://openlibrary.org/search.json?q=" + encodeURIComponent(query);
+
+      fetch(url)
+        .then(function(res) {
+          return res.text();
+        })
+        .then(function(data) {
+          const obj = JSON.parse(data);
+          renderBooks(obj.docs, query);
+        })
+        .catch(function(error) {
+          resultsDiv.innerHTML = "<p>Error: " + error + "</p>";
+        });
+    }
+
+    document.getElementById("searchBtn").addEventListener("click", searchBooks);
+  </script>
+</body>
+</html>

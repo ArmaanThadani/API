@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products 3 - Filter by Category</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 24px;
+      background: #f3f7fb;
+      color: #1f2a37;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    select,
+    button {
+      padding: 9px 12px;
+      font-size: 15px;
+      border-radius: 6px;
+    }
+
+    select {
+      border: 1px solid #b9c6d8;
+      min-width: 220px;
+      background: #fff;
+    }
+
+    button {
+      background: #1f6feb;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1859bd;
+    }
+
+    #result {
+      background: #fff;
+      border: 1px solid #d0d7e2;
+      border-radius: 10px;
+      padding: 14px;
+      max-width: 520px;
+      min-height: 80px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    #result ul {
+      margin: 10px 0 0;
+      padding-left: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Task 4: Filter Products by Category</h1>
+
+  <div class="controls">
+    <label for="categorySelect">Category:</label>
+    <select id="categorySelect"></select>
+    <button id="filterBtn">Filter</button>
+  </div>
+
+  <div id="result">Select a category and click Filter.</div>
+
+  <script>
+    let allProducts = [];
+
+    function populateCategories(products) {
+      const categorySet = new Set();
+
+      products.forEach(function (product) {
+        product.categories.forEach(function (category) {
+          categorySet.add(category);
+        });
+      });
+
+      const categories = Array.from(categorySet).sort();
+      const select = document.getElementById("categorySelect");
+
+      select.innerHTML = "";
+      categories.forEach(function (category) {
+        const option = document.createElement("option");
+        option.value = category;
+        option.textContent = category;
+        select.appendChild(option);
+      });
+    }
+
+    function loadProductsAjaxOnPageLoad() {
+      const xhr = new XMLHttpRequest();
+      xhr.open("GET", "products.json", true);
+
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4) {
+          if (xhr.status === 200) {
+            const products = JSON.parse(xhr.responseText);
+            allProducts = products;
+            populateCategories(products);
+          } else {
+            document.getElementById("result").innerHTML = "<p>Error: Could not load products.json</p>";
+          }
+        }
+      };
+
+      xhr.send(null);
+    }
+
+    function filterProducts() {
+      const selectedCategory = document.getElementById("categorySelect").value;
+
+      const matchingProducts = allProducts.filter(function (product) {
+        return product.categories.includes(selectedCategory);
+      });
+
+      const resultDiv = document.getElementById("result");
+
+      if (matchingProducts.length === 0) {
+        resultDiv.innerHTML = "<p>No products found in this category.</p>";
+        return;
+      }
+
+      let namesList = "";
+      matchingProducts.forEach(function (product) {
+        namesList += "<li>" + product.name + "</li>";
+      });
+
+      resultDiv.innerHTML =
+        "<strong>Products in '" + selectedCategory + "':</strong>" +
+        "<ul>" + namesList + "</ul>";
+    }
+
+    document.getElementById("filterBtn").addEventListener("click", filterProducts);
+
+    
+    loadProductsAjaxOnPageLoad();
+  </script>
+</body>
+</html>
